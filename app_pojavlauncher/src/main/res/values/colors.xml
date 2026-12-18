@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tenkaichi PC Launcher Palette -->
+    <color name="tk_surface_0">#09090B</color>
+    <color name="tk_surface_1">#0A0A0C</color>
+    <color name="tk_surface_card">#111114</color>
+    <color name="tk_surface_2">#18181B</color>
+    <color name="tk_border_subtle">#14FFFFFF</color>
+    <color name="tk_border_strong">#24FFFFFF</color>
+    <color name="tk_accent">#F59E0B</color>
+    <color name="tk_accent_hover">#FBBF24</color>
+    <color name="tk_accent_press">#D97706</color>
+    <color name="tk_text_primary">#F4F4F5</color>
+    <color name="tk_text_secondary">#A1A1AA</color>
+    <color name="tk_text_muted">#71717A</color>
+    <color name="tk_emerald">#10B981</color>
+    <color name="tk_rose">#F43F5E</color>
+
+    <!-- Legacy Pojav aliases -->
+    <color name="control_button_color">#40F59E0B</color>
+    <color name="control_button_pressed_color">#60FBBF24</color>
+
+    <color name="minebutton_color">#F59E0B</color>
+    <color name="background_app">#09090B</color>
+    <color name="divider">#14FFFFFF</color>
+    <color name="background_overlay">#111114</color>
+    <color name="background_status_bar">#0A0A0C</color>
+    <color name="background_bottom_bar">#0A0A0C</color>
+
+    <color name="primary_text">#F4F4F5</color>
+    <color name="secondary_text">#A1A1AA</color>
+    <color name="ki_gold">#F59E0B</color>
+</resources>

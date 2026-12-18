@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Theme Tenkaichi Dark Minimalist -->
+    <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowBackground">@color/tk_surface_0</item>
+        <item name="android:statusBarColor">@color/tk_surface_1</item>
+        <item name="android:navigationBarColor">@color/tk_surface_1</item>
+        <item name="preferenceTheme">@style/TenkaichiPreferenceTheme</item>
+        <item name="colorAccent">@color/tk_accent</item>
+        <item name="colorControlActivated">@color/tk_accent</item>
+        <item name="android:textColorPrimary">@color/tk_text_primary</item>
+        <item name="android:textColorSecondary">@color/tk_text_secondary</item>
+        <item name="android:textSize">@dimen/_12ssp</item>
+    </style>
+
+    <!-- Custom Preference Theme -->
+    <style name="TenkaichiPreferenceTheme" parent="@style/PreferenceThemeOverlay.v14.Material">
+        <item name="preferenceCategoryStyle">@style/TenkaichiPreferenceCategory</item>
+        <item name="preferenceStyle">@style/TenkaichiPreferenceItem</item>
+    </style>
+
+    <style name="TenkaichiPreferenceCategory" parent="@style/Preference.Category">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <style name="TenkaichiPreferenceItem" parent="@style/Preference">
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+
+    <style name="LauncherFragment_Divider">
+        <item name="android:layout_width">@dimen/padding_tiny</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:background">@color/divider</item>
+    </style>
+
+    <style name="LauncherMenuButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/tk_btn_secondary</item>
+        <item name="android:textColor">@color/tk_text_primary</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="LauncherMenuButton.Universal" parent="LauncherMenuButton">
+        <item name="android:layout_height">@dimen/_50sdp</item>
+    </style>
+
+    <style name="ThickDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/_1sdp</item>
+        <item name="android:background">@color/tk_border_subtle</item>
+    </style>
+
+    <item name="dimension_tracker" type="id" />
+    <style name="DimensionTracker">
+        <item name="android:id">@id/dimension_tracker</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+    </style>
+</resources>

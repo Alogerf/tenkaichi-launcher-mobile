@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tk_surface_0"
+    android:orientation="vertical">
+
+    <!-- Minimal Topbar -->
+    <LinearLayout
+        android:id="@+id/tk_topbar"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:background="@color/tk_surface_1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="14dp">
+
+        <ImageView
+            android:id="@+id/tk_brand_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="Tenkaichi"
+            android:scaleType="centerCrop"
+            android:src="@drawable/tk_app_icon" />
+
+        <TextView
+            android:id="@+id/tk_brand_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:letterSpacing="0.06"
+            android:text="TENKAICHI"
+            android:textColor="@color/tk_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/tk_back_button"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/tk_btn_secondary"
+            android:contentDescription="Voltar"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_menu_home"
+            android:tint="@color/tk_text_primary"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/tk_profile_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/tk_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/tk_profile_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxWidth="110dp"
+                android:singleLine="true"
+                android:text="Conta"
+                android:textColor="@color/tk_text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tk_profile_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/tk_badge_amber"
+                android:paddingStart="5dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="5dp"
+                android:paddingBottom="2dp"
+                android:text="PIRATA"
+                android:textColor="@color/tk_accent"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tk_chevron"
+                android:tint="@color/tk_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/tk_border_subtle" />
+
+    <!-- Fragment Stage -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/container_fragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Progress bar (pack extraction / downloads / login) -->
+    <com.kdt.mcgui.ProgressLayout
+        android:id="@+id/progress_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/tk_surface_card" />
+
+    <!-- Bottom Navigation Bar -->
+    <View
+        android:id="@+id/tk_bottom_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/tk_border_subtle" />
+
+    <LinearLayout
+        android:id="@+id/tk_bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/tk_surface_1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_home_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Início"
+                android:src="@drawable/ic_tk_home"
+                android:tint="@color/tk_accent" />
+            <TextView
+                android:id="@+id/nav_home_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Início"
+                android:textColor="@color/tk_accent"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_systems"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_systems_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Sistemas"
+                android:src="@drawable/ic_tk_systems"
+                android:tint="@color/tk_text_secondary" />
+            <TextView
+                android:id="@+id/nav_systems_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Sistemas"
+                android:textColor="@color/tk_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_rules"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_rules_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Regras"
+                android:src="@drawable/ic_tk_rules"
+                android:tint="@color/tk_text_secondary" />
+            <TextView
+                android:id="@+id/nav_rules_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Regras"
+                android:textColor="@color/tk_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_account"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_account_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Conta"
+                android:src="@drawable/ic_tk_account"
+                android:tint="@color/tk_text_secondary" />
+            <TextView
+                android:id="@+id/nav_account_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Conta"
+                android:textColor="@color/tk_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_settings_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Config"
+                android:src="@drawable/ic_tk_settings"
+                android:tint="@color/tk_text_secondary" />
+            <TextView
+                android:id="@+id/nav_settings_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Config"
+                android:textColor="@color/tk_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
