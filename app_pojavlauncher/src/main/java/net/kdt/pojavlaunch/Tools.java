@@ -337,6 +337,7 @@ public final class Tools {
         }
 
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
+        javaArgList.add("-Dfml.earlyprogresswindow=false");
         javaArgList.addAll(net.kdt.pojavlaunch.tenkaichi.TenkaichiBridge.createSessionJvmArgs(activity, minecraftAccount));
         javaArgList.add("-cp");
         javaArgList.add(launchClassPath + ":" + getLWJGL3ClassPath());
@@ -385,6 +386,19 @@ public final class Tools {
                 }
             } catch (IOException e) {
                 Log.w(Tools.APP_NAME, "Could not disable Forge 1.12.2 and below splash screen!", e);
+            }
+            // Also force Forge 1.20.1 earlyWindowControl = false (prevents GL 4.6 context crash on mobile GPUs)
+            File fmlTomlFile = new File(dir, "config/fml.toml");
+            if (fmlTomlFile.exists()) {
+                try {
+                    String fmlContent = Tools.read(fmlTomlFile.getAbsolutePath());
+                    if (fmlContent.contains("earlyWindowControl = true")) {
+                        Tools.write(fmlTomlFile.getAbsolutePath(),
+                                fmlContent.replace("earlyWindowControl = true", "earlyWindowControl = false"));
+                    }
+                } catch (IOException e) {
+                    Log.w(Tools.APP_NAME, "Could not disable Forge earlyWindowControl", e);
+                }
             }
         } else {
             Log.w(Tools.APP_NAME, "Failed to create the configuration directory");

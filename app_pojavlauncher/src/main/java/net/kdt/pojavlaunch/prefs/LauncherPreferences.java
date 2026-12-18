@@ -148,9 +148,10 @@ public class LauncherPreferences {
         if (is32BitsDevice()) return 696;
 
         if (deviceRam < 3064) return 936;
-        if (deviceRam < 4096) return 1144;
-        if (deviceRam < 6144) return 1536;
-        return 2048; //Default RAM allocation for 64 bits
+        if (deviceRam < 4096) return 1280;
+        if (deviceRam < 6144) return 1792;
+        if (deviceRam < 8192) return 2304;
+        return 2560; //Default RAM allocation for Forge 1.20.1 64-bit devices
     }
 
     /// Find a correct resolution for the device

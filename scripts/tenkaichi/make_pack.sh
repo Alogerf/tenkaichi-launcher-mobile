@@ -1,5 +1,5 @@
 #!/bin/bash
-# Monta o pacote Tenkaichi (mods + config + Forge 47.4.10) a partir do bundled-pack do Launcher PC
+# Monta o pacote Tenkaichi Mobile BLINDADO (mods compativeis Android + config + Forge 47.4.10 + MC 1.20.1)
 set -e
 S=/home/alogerf/dmz-tools/stage
 P='/home/alogerf/Documentos/Launcher pc/bundled-pack'
@@ -9,20 +9,104 @@ rm -rf "$S"
 mkdir -p "$S/mods" "$S/versions" "$OUT"
 
 cp "$P"/mods/*.jar "$S/mods/"
+# Remove ReplayMod (PC-only, bundles lwjgl-tinyexr x64 which crashes JPMS on Pojav)
 rm -f "$S"/mods/reforgedplaymod-*.jar
-for dir in config defaultconfigs coremods resourcepacks shaderpacks; do
+
+for dir in config defaultconfigs coremods resourcepacks; do
     if [ -d "$P/$dir" ]; then
         cp -r "$P/$dir" "$S/"
     fi
 done
-if [ -f "$S/config/oculus.properties" ]; then
-    sed -i 's/enableShaders=true/enableShaders=false/g' "$S/config/oculus.properties"
-fi
 for f in servers.dat options.txt; do
     if [ -f "$P/$f" ]; then
         cp "$P/$f" "$S/"
     fi
 done
+
+# Strip PC-only client mods from tenkaichi-modpack-1.0.0.jar Jar-in-Jar
+python3 - <<'EOF'
+import json, os, zipfile
+
+jar_path = "/home/alogerf/dmz-tools/stage/mods/tenkaichi-modpack-1.0.0.jar"
+tmp_path = jar_path + ".tmp"
+DROP_PREFIXES = (
+    "oculus-",
+    "embeddium-",
+    "Forgematica-",
+    "MaFgLib-",
+    "dynamic-fps-",
+)
+
+with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+    removed = []
+    for item in zin.infolist():
+        name = item.filename
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            base = os.path.basename(name)
+            if base.startswith(DROP_PREFIXES):
+                removed.append(name)
+                continue
+        if name == "META-INF/jarjar/metadata.json":
+            meta = json.loads(zin.read(name).decode("utf-8"))
+            before = len(meta.get("jars", []))
+            meta["jars"] = [
+                j for j in meta.get("jars", [])
+                if not os.path.basename(j.get("path", "")).startswith(DROP_PREFIXES)
+            ]
+            print(f"metadata.json filtered: {before} -> {len(meta['jars'])} jars")
+            zout.writestr(item, json.dumps(meta, indent=2).encode("utf-8"))
+            continue
+        zout.writestr(item, zin.read(name))
+
+os.replace(tmp_path, jar_path)
+print("Removed Jar-in-Jar entries:", removed)
+EOF
+
+# Remove obsolete desktop configs & shaderpacks
+rm -rf "$S/shaderpacks" \
+       "$S/config/oculus.properties" \
+       "$S/config/embeddium-"* \
+       "$S/config/forgematica"* \
+       "$S/config/mafglib.json" \
+       "$S/config/dynamic_fps.json"
+
+# Force earlyWindowControl = false (prevents GL 4.6 context crash on Samsung Xclipse/ANGLE/Mali)
+if [ -f "$S/config/fml.toml" ]; then
+    sed -i 's/earlyWindowControl *= *true/earlyWindowControl = false/g' "$S/config/fml.toml"
+fi
+
+# Mobile-safe options.txt overrides
+if [ -f "$S/options.txt" ]; then
+    python3 - <<'EOF'
+p = "/home/alogerf/dmz-tools/stage/options.txt"
+overrides = {
+    "fullscreen": "false",
+    "pauseOnLostFocus": "false",
+    "mipmapLevels": "0",
+    "entityShadows": "false",
+    "renderDistance": "5",
+    "simulationDistance": "5",
+}
+with open(p, "r", encoding="utf-8") as f:
+    lines = f.read().splitlines()
+seen = set()
+out = []
+for line in lines:
+    if ":" in line:
+        k = line.split(":", 1)[0]
+        if k in overrides:
+            out.append(f"{k}:{overrides[k]}")
+            seen.add(k)
+            continue
+    out.append(line)
+for k, v in overrides.items():
+    if k not in seen:
+        out.append(f"{k}:{v}")
+with open(p, "w", encoding="utf-8") as f:
+    f.write("\n".join(out) + "\n")
+print("Patched mobile options.txt")
+EOF
+fi
 
 cp -r /home/alogerf/dmz-tools/forge/mc/libraries "$S/"
 cp -r /home/alogerf/dmz-tools/forge/mc/versions/1.20.1-forge-47.4.10 "$S/versions/"

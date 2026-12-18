@@ -36,7 +36,7 @@ public final class DmzInstaller {
     private static final String PACK_ASSET = "dmz/pack.zip";
     private static final String VERSION_ASSET = "dmz/version.txt";
     private static final String MARKER = ".dmz_pack_version";
-    private static final long PACK_APPROX_BYTES = 324_000_000L;
+    private static final long PACK_APPROX_BYTES = 319_000_000L;
     private static volatile boolean sIsInstalling = false;
 
     private DmzInstaller() {}
@@ -99,6 +99,8 @@ public final class DmzInstaller {
         if (libList == null || libList.length == 0) return false;
 
         if (!modsDir.isDirectory()) return false;
+        File[] badMods = modsDir.listFiles((dir, name) -> name.startsWith("reforgedplaymod-") && name.endsWith(".jar"));
+        if (badMods != null && badMods.length > 0) return false;
         File[] jars = modsDir.listFiles((dir, name) -> name.endsWith(".jar"));
         return jars != null && jars.length > 0;
     }
@@ -142,6 +144,12 @@ public final class DmzInstaller {
                 deleteRecursive(new File(gameDir, "mods"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1-forge-47.4.10"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1"));
+                deleteRecursive(new File(gameDir, "shaderpacks"));
+                new File(gameDir, "config/oculus.properties").delete();
+                new File(gameDir, "config/embeddium-options.json").delete();
+                new File(gameDir, "config/embeddium-mixins.properties").delete();
+                new File(gameDir, "config/forgematica.json").delete();
+                new File(gameDir, "config/dynamic_fps.json").delete();
                 unpack(appCtx, gameDir);
                 Tools.copyAssetFile(appCtx, "default.json", Tools.CTRLMAP_PATH, true);
                 lockProfile(appCtx);
