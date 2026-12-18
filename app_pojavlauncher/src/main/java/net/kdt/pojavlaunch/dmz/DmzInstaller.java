@@ -36,7 +36,7 @@ public final class DmzInstaller {
     private static final String PACK_ASSET = "dmz/pack.zip";
     private static final String VERSION_ASSET = "dmz/version.txt";
     private static final String MARKER = ".dmz_pack_version";
-    private static final long PACK_APPROX_BYTES = 341_000_000L;
+    private static final long PACK_APPROX_BYTES = 324_000_000L;
     private static volatile boolean sIsInstalling = false;
 
     private DmzInstaller() {}

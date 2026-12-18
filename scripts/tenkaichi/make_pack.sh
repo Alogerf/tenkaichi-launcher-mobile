@@ -9,11 +9,15 @@ rm -rf "$S"
 mkdir -p "$S/mods" "$S/versions" "$OUT"
 
 cp "$P"/mods/*.jar "$S/mods/"
+rm -f "$S"/mods/reforgedplaymod-*.jar
 for dir in config defaultconfigs coremods resourcepacks shaderpacks; do
     if [ -d "$P/$dir" ]; then
         cp -r "$P/$dir" "$S/"
     fi
 done
+if [ -f "$S/config/oculus.properties" ]; then
+    sed -i 's/enableShaders=true/enableShaders=false/g' "$S/config/oculus.properties"
+fi
 for f in servers.dat options.txt; do
     if [ -f "$P/$f" ]; then
         cp "$P/$f" "$S/"
