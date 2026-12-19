@@ -64,6 +64,7 @@ EOF
 
 # Remove obsolete desktop configs & shaderpacks
 rm -rf "$S/shaderpacks" \
+       "$S/resourcepacks/DMZ HD Texturepack 2.1.zip" \
        "$S/config/oculus.properties" \
        "$S/config/embeddium-"* \
        "$S/config/forgematica"* \
@@ -86,6 +87,7 @@ overrides = {
     "entityShadows": "false",
     "renderDistance": "5",
     "simulationDistance": "5",
+    "resourcePacks": '["vanilla","mod_resources","dmz_dragonballs_runtime","file/shuruis_dmz_resources.zip"]',
 }
 with open(p, "r", encoding="utf-8") as f:
     lines = f.read().splitlines()

@@ -74,7 +74,14 @@ public class LauncherPreferences {
         Tools.initStorageConstants(ctx);
         boolean isDevicePowerful = isDevicePowerful(ctx);
 
-        PREF_RENDERER = DEFAULT_PREF.getString("renderer", "opengles2");
+        boolean canUseLtw = Tools.checkRendererCompatible(ctx, "opengles3_ltw");
+        if (canUseLtw && !DEFAULT_PREF.getBoolean("tk_migrated_ltw_v1", false)) {
+            DEFAULT_PREF.edit()
+                    .putString("renderer", "opengles3_ltw")
+                    .putBoolean("tk_migrated_ltw_v1", true)
+                    .apply();
+        }
+        PREF_RENDERER = DEFAULT_PREF.getString("renderer", canUseLtw ? "opengles3_ltw" : "opengles2");
         PREF_BUTTONSIZE = DEFAULT_PREF.getInt("buttonscale", 100);
         PREF_MOUSESCALE = DEFAULT_PREF.getInt("mousescale", 100)/100f;
         PREF_MOUSESPEED = ((float)DEFAULT_PREF.getInt("mousespeed",100))/100f;

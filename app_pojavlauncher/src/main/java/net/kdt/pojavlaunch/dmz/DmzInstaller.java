@@ -145,6 +145,7 @@ public final class DmzInstaller {
                 deleteRecursive(new File(gameDir, "versions/1.20.1-forge-47.4.10"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1"));
                 deleteRecursive(new File(gameDir, "shaderpacks"));
+                new File(gameDir, "resourcepacks/DMZ HD Texturepack 2.1.zip").delete();
                 new File(gameDir, "config/oculus.properties").delete();
                 new File(gameDir, "config/embeddium-options.json").delete();
                 new File(gameDir, "config/embeddium-mixins.properties").delete();
