@@ -2,13 +2,20 @@
 # Monta o pacote Tenkaichi Mobile BLINDADO (mods compativeis Android + config + Forge 47.4.10 + MC 1.20.1)
 set -e
 S=/home/alogerf/dmz-tools/stage
-P='/home/alogerf/Documentos/Launcher pc/bundled-pack'
+MODS_SRC=/home/alogerf/dmz-tools/gh-sync/mods-repo/client/mods
+if [ ! -d "$MODS_SRC" ]; then
+    MODS_SRC='/home/alogerf/Documentos/Launcher pc/bundled-pack/mods'
+fi
+P=/home/alogerf/dmz-tools/gh-sync/pc-launcher/bundled-pack
+if [ ! -d "$P" ]; then
+    P='/home/alogerf/Documentos/Launcher pc/bundled-pack'
+fi
 OUT=/home/alogerf/dmz-pojav/app_pojavlauncher/src/main/assets/dmz
 
 rm -rf "$S"
 mkdir -p "$S/mods" "$S/versions" "$OUT"
 
-cp "$P"/mods/*.jar "$S/mods/"
+cp "$MODS_SRC"/*.jar "$S/mods/"
 # Remove ReplayMod (PC-only, bundles lwjgl-tinyexr x64 which crashes JPMS on Pojav)
 rm -f "$S"/mods/reforgedplaymod-*.jar
 
@@ -35,6 +42,7 @@ DROP_PREFIXES = (
     "Forgematica-",
     "MaFgLib-",
     "dynamic-fps-",
+    "jcpp-",
 )
 
 with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -87,6 +95,9 @@ overrides = {
     "entityShadows": "false",
     "renderDistance": "5",
     "simulationDistance": "5",
+    "particles": "1",
+    "graphicsMode": "0",
+    "clouds": '"false"',
     "resourcePacks": '["vanilla","mod_resources","dmz_dragonballs_runtime","file/shuruis_dmz_resources.zip"]',
 }
 with open(p, "r", encoding="utf-8") as f:
@@ -116,7 +127,7 @@ cp -r /home/alogerf/dmz-tools/forge/mc/versions/1.20.1 "$S/versions/"
 
 rm -f "$OUT/pack.zip"
 cd "$S"
-zip -qr -0 "$OUT/pack.zip" .
+zip -qr -6 "$OUT/pack.zip" .
 date +%Y%m%d%H%M%S > "$OUT/version.txt"
 
 echo "Mods count: $(ls "$S/mods" | wc -l)"

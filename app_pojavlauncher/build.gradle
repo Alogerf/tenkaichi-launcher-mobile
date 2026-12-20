@@ -8,12 +8,12 @@ static def getDateSeconds() {
     if (System.getenv("GITHUB_ACTIONS") == "true") {
         return 9934841 + Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
     } else {
-        return 172005
+        return 172006
     }
 }
 
 def getVersionName = {
-    return "1.0.3"
+    return "1.0.4"
 }
 
 def getCFApiKey = {
@@ -55,6 +55,9 @@ android {
             storePassword "tenkaichi123"
             keyAlias "tenkaichi"
             keyPassword "tenkaichi123"
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
         googlePlayBuild {
             storeFile file("upload.jks")
@@ -81,9 +84,9 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue 'string', 'application_package', 'net.kdt.pojavlaunch.debug'
-            resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'net.kdt.pojavlaunch.scoped.controlfolder.debug'
+            resValue 'string', 'application_package', 'com.dmz.launcher.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.dmz.launcher.debug.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'com.dmz.launcher.debug.scoped.controlfolder'
         }
         proguard {
             initWith debug
@@ -103,8 +106,9 @@ android {
             signingConfig signingConfigs.tenkaichi
             // multiDexEnabled = true
             // debuggable = true
-            resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder'
-            resValue 'string', 'application_package', 'net.kdt.pojavlaunch'
+            resValue 'string', 'storageProviderAuthorities', 'com.dmz.launcher.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'com.dmz.launcher.scoped.controlfolder'
+            resValue 'string', 'application_package', 'com.dmz.launcher'
         }
         gplay {
             initWith release
