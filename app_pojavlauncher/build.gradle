@@ -8,12 +8,12 @@ static def getDateSeconds() {
     if (System.getenv("GITHUB_ACTIONS") == "true") {
         return 9934841 + Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
     } else {
-        return 172008
+        return 10000009
     }
 }
 
 def getVersionName = {
-    return "1.0.6"
+    return "1.0.9"
 }
 
 def getCFApiKey = {
@@ -138,6 +138,9 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
+        }
+        resources {
+            excludes += ['META-INF/*.version']
         }
         pickFirst '**/libbytehook.so'
     }

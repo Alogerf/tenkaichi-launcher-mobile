@@ -19,7 +19,7 @@ public final class TenkaichiConfig {
     public static final String LINK_WIKI = "https://wiki.tenkaichidmz.com.br";
 
     public static final String GITHUB_REPO = "Alogerf/tenkaichi-launcher-mobile";
-    public static final String APP_VERSION = "1.0.6";
+    public static final String APP_VERSION = "1.0.9";
 
     private TenkaichiConfig() {}
 }
