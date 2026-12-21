@@ -41,6 +41,7 @@ DROP_PREFIXES = (
     "embeddium-",
     "Forgematica-",
     "MaFgLib-",
+    "Kyoyu-",
     "dynamic-fps-",
     "jcpp-",
 )

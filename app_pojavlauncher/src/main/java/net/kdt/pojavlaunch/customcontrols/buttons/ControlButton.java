@@ -116,6 +116,7 @@ public class ControlButton extends TextView implements ControlInterface {
             case "MIRA": iconRes = R.drawable.ic_hud_lock; break;
             case "CHAT": iconRes = R.drawable.ic_hud_chat; break;
             case "WARPS": iconRes = R.drawable.ic_hud_warps; break;
+            case "MOUSE": iconRes = R.drawable.ic_hud_mouse; break;
         }
         if (iconRes == 0) {
             setCompoundDrawables(null, null, null, null);
