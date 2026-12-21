@@ -272,6 +272,13 @@ public final class Tools {
             localeString = R.string.memory_warning_msg;
         }
 
+        if (freeDeviceMemory > 256 && LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory - 192) {
+            int safeCap = Math.max(Architecture.is32BitsDevice() ? 512 : 1024, freeDeviceMemory - 256);
+            if (safeCap < LauncherPreferences.PREF_RAM_ALLOCATION) {
+                Log.w("MemStat", "Clamping RAM " + LauncherPreferences.PREF_RAM_ALLOCATION + "M -> " + safeCap + "M (free=" + freeDeviceMemory + "M)");
+                LauncherPreferences.PREF_RAM_ALLOCATION = safeCap;
+            }
+        }
         if(LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory) {
             int finalDeviceMemory = freeDeviceMemory;
             LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder) ->

@@ -546,8 +546,15 @@ public class MinecraftDownloader {
                     return null;
                 });
             }catch (Exception e) {
-                if(!mSkipIfFailed) throw e;
-                Log.w("MinecraftDownloader", "Skipping failed download for " + mTargetPath.getName() + ": " + e.getMessage());
+                if(!mSkipIfFailed) {
+                    if (mTargetPath.isFile() && mTargetPath.length() > 0) {
+                        Log.w("MinecraftDownloader", "Download failed, using existing local file " + mTargetPath.getName() + ": " + e.getMessage());
+                    } else {
+                        throw e;
+                    }
+                } else {
+                    Log.w("MinecraftDownloader", "Skipping failed download for " + mTargetPath.getName() + ": " + e.getMessage());
+                }
             }
             mProcessedFileCounter.incrementAndGet();
         }

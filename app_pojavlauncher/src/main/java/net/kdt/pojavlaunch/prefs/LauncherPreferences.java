@@ -148,17 +148,16 @@ public class LauncherPreferences {
      */
     private static int findBestRAMAllocation(Context ctx){
         int deviceRam = Tools.getTotalDeviceMemory(ctx);
-        if (deviceRam < 1024) return 296;
-        if (deviceRam < 1536) return 448;
-        if (deviceRam < 2048) return 656;
+        if (deviceRam < 1024) return 512;
+        if (deviceRam < 2048) return 768;
         // Limit the max for 32 bits devices more harshly
         if (is32BitsDevice()) return 696;
 
-        if (deviceRam < 3064) return 936;
-        if (deviceRam < 4096) return 1280;
+        if (deviceRam < 3072) return 1152;
+        if (deviceRam < 4096) return 1536;
         if (deviceRam < 6144) return 1792;
-        if (deviceRam < 8192) return 2304;
-        return 2560; //Default RAM allocation for Forge 1.20.1 64-bit devices
+        if (deviceRam < 8192) return 2048;
+        return 2240; // Safe ceiling for Forge 1.20.1 on 64-bit Android without triggering LMK
     }
 
     /// Find a correct resolution for the device

@@ -277,6 +277,13 @@ public class JREUtils {
             reader.close();
         }
     }
+    private static boolean hasJvmFlag(List<String> args, String prefix) {
+        for (String arg : args) {
+            if (arg != null && arg.startsWith(prefix)) return true;
+        }
+        return false;
+    }
+
     public static void launchJavaVM(final AppCompatActivity activity, final Runtime runtime, File gameDirectory, final List<String> JVMArgs, final String userArgsString) throws Throwable {
         String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
 
@@ -305,6 +312,20 @@ public class JREUtils {
         //Add automatically generated args
         userArgs.add("-Xms" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");
         userArgs.add("-Xmx" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");
+        if (!hasJvmFlag(userArgs, "-XX:+Use")) {
+            userArgs.add("-XX:+UseG1GC");
+            userArgs.add("-XX:+UnlockExperimentalVMOptions");
+            userArgs.add("-XX:G1NewSizePercent=20");
+            userArgs.add("-XX:G1ReservePercent=20");
+            userArgs.add("-XX:MaxGCPauseMillis=50");
+            userArgs.add("-XX:G1HeapRegionSize=32M");
+        }
+        if (!hasJvmFlag(userArgs, "-XX:SoftRefLRUPolicyMSPerMB")) {
+            userArgs.add("-XX:SoftRefLRUPolicyMSPerMB=0");
+        }
+        if (!hasJvmFlag(userArgs, "-Dfile.encoding")) {
+            userArgs.add("-Dfile.encoding=UTF-8");
+        }
         if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
