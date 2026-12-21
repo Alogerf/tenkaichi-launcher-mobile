@@ -103,6 +103,7 @@ public class ControlButton extends TextView implements ControlInterface {
             case "KI":
                 iconRes = R.drawable.ic_hud_ki;
                 break;
+            case "FORMAS":
             case "TRANSF": iconRes = R.drawable.ic_hud_transf; break;
             case "VOAR": iconRes = R.drawable.ic_hud_fly; break;
             case "PODERES":

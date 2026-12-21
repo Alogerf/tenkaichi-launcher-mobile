@@ -476,6 +476,31 @@
       "displayInMenu": false,
       "isHideable": false,
       "isDynamicBtn": false
+    },
+    {
+      "name": "FORMAS",
+      "keycodes": [
+        88,
+        0,
+        0,
+        0
+      ],
+      "dynamicX": "${right} - px(162)",
+      "dynamicY": "${bottom} - px(160)",
+      "width": 58.0,
+      "height": 52.0,
+      "opacity": 0.95,
+      "bgColor": -998491411,
+      "strokeColor": -278748,
+      "strokeWidth": 1.6,
+      "cornerRadius": 18.0,
+      "isToggle": false,
+      "passThruEnabled": false,
+      "isSwipeable": false,
+      "displayInGame": true,
+      "displayInMenu": false,
+      "isHideable": false,
+      "isDynamicBtn": false
     }
   ],
   "mDrawerDataList": [
