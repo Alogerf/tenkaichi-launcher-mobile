@@ -16,13 +16,19 @@ import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
+import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Fixed-version Tenkaichi pack support: locks the launcher to Forge 1.20.1,
@@ -36,8 +42,11 @@ public final class DmzInstaller {
     private static final String PACK_ASSET = "dmz/pack.zip";
     private static final String VERSION_ASSET = "dmz/version.txt";
     private static final String MARKER = ".dmz_pack_version";
+    private static final String REMOTE_MODS_API = "https://api.github.com/repos/Alogerf/tenkaichi-mods-host-client/contents/client/mods";
+    private static final String REMOTE_MODS_SHA_FILE = ".remote_mods_sha.properties";
     private static final long PACK_APPROX_BYTES = 306_000_000L;
     private static volatile boolean sIsInstalling = false;
+    private static volatile boolean sIsSyncingMods = false;
 
     private DmzInstaller() {}
 
@@ -114,7 +123,10 @@ public final class DmzInstaller {
         final File gameDir = new File(Tools.DIR_GAME_NEW);
         gameDir.mkdirs();
         installControlsIfNeeded(appCtx);
-        if (isPackHealthy(appCtx)) return;
+        if (isPackHealthy(appCtx)) {
+            syncRemoteModsAsync(appCtx);
+            return;
+        }
         repairAndRun(appCtx, null);
     }
 
@@ -155,6 +167,7 @@ public final class DmzInstaller {
                 Tools.copyAssetFile(appCtx, "default.json", Tools.CTRLMAP_PATH, true);
                 lockProfile(appCtx);
                 Tools.write(marker.getAbsolutePath(), packVersion);
+                syncRemoteModsBlocking(new File(gameDir, "mods"));
                 ok = true;
             } catch (IOException e) {
                 Log.e(TAG, "Pack install/repair failed", e);
@@ -235,5 +248,145 @@ public final class DmzInstaller {
         }
         //noinspection ResultOfMethodCallIgnored
         f.delete();
+    }
+
+    /** Downloads only new/changed client/mods/*.jar from Alogerf/tenkaichi-mods-host-client. */
+    public static void syncRemoteModsAsync(final Context ctx) {
+        if (sIsInstalling || sIsSyncingMods || ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        if (Tools.DIR_GAME_NEW == null) {
+            Tools.initStorageConstants(appCtx);
+        }
+        final File modsDir = new File(Tools.DIR_GAME_NEW, "mods");
+        if (!modsDir.isDirectory()) return;
+        sIsSyncingMods = true;
+        new Thread(() -> {
+            try {
+                syncRemoteModsBlocking(modsDir);
+            } finally {
+                sIsSyncingMods = false;
+            }
+        }, "DmzModSync").start();
+    }
+
+    private static void syncRemoteModsBlocking(File modsDir) {
+        if (modsDir == null) return;
+        if (!modsDir.exists()) modsDir.mkdirs();
+        File shaFile = new File(modsDir, REMOTE_MODS_SHA_FILE);
+        Properties localShas = new Properties();
+        if (shaFile.isFile()) {
+            try (InputStream is = new FileInputStream(shaFile)) {
+                localShas.load(is);
+            } catch (IOException ignored) {}
+        }
+        try {
+            HttpURLConnection conn = (HttpURLConnection) new URL(REMOTE_MODS_API).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(15000);
+            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
+            if (conn.getResponseCode() != 200) {
+                conn.disconnect();
+                return;
+            }
+            String body;
+            try (InputStream is = conn.getInputStream()) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] b = new byte[4096];
+                int n;
+                while ((n = is.read(b)) > 0) bos.write(b, 0, n);
+                body = bos.toString("UTF-8");
+            } finally {
+                conn.disconnect();
+            }
+            JSONArray arr = new JSONArray(body);
+            int totalToDownload = 0;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                String name = o.optString("name", "");
+                String sha = o.optString("sha", "");
+                long size = o.optLong("size", -1L);
+                if (!name.endsWith(".jar") || sha.isEmpty()) continue;
+                File target = new File(modsDir, name);
+                if (!target.isFile() || target.length() != size || !sha.equals(localShas.getProperty(name))) {
+                    totalToDownload++;
+                }
+            }
+            if (totalToDownload == 0) return;
+
+            int downloaded = 0;
+            boolean updatedAny = false;
+            ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.dmz_installing);
+            try {
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    String name = o.optString("name", "");
+                    String sha = o.optString("sha", "");
+                    String dlUrl = o.optString("download_url", "");
+                    long size = o.optLong("size", -1L);
+                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..")) {
+                        continue;
+                    }
+                    File target = new File(modsDir, name);
+                    if (target.isFile() && target.length() == size && sha.equals(localShas.getProperty(name))) {
+                        continue;
+                    }
+                    File tmp = new File(modsDir, name + ".tmp");
+                    if (downloadFile(dlUrl, tmp)) {
+                        if (target.exists()) target.delete();
+                        if (tmp.renameTo(target)) {
+                            localShas.setProperty(name, sha);
+                            updatedAny = true;
+                        } else {
+                            tmp.delete();
+                        }
+                    } else {
+                        tmp.delete();
+                    }
+                    downloaded++;
+                    int pct = Math.min(99, (downloaded * 100) / Math.max(1, totalToDownload));
+                    ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, pct, R.string.dmz_installing);
+                }
+            } finally {
+                ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, -1, -1);
+            }
+            if (updatedAny) {
+                try (OutputStream os = new FileOutputStream(shaFile)) {
+                    localShas.store(os, "Tenkaichi remote mod SHAs");
+                } catch (IOException ignored) {}
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Remote mod sync skipped: " + t.getMessage());
+        }
+    }
+
+    private static boolean downloadFile(String urlStr, File dest) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(30000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
+            if (conn.getResponseCode() != 200) return false;
+            try (InputStream is = new BufferedInputStream(conn.getInputStream(), 1 << 15);
+                 OutputStream os = new FileOutputStream(dest)) {
+                byte[] buf = new byte[1 << 15];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    os.write(buf, 0, n);
+                }
+            }
+            return dest.isFile() && dest.length() > 0;
+        } catch (IOException e) {
+            Log.w(TAG, "Failed downloading " + urlStr + ": " + e.getMessage());
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 }
