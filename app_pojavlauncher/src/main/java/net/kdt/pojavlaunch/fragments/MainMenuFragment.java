@@ -78,6 +78,8 @@ public class MainMenuFragment extends Fragment {
         View btnDiscord = view.findViewById(R.id.tk_btn_discord);
         View btnControls = view.findViewById(R.id.tk_btn_controls);
         View newsCard = view.findViewById(R.id.tk_news_card);
+        View btnUpdate = view.findViewById(R.id.tk_btn_update);
+        btnUpdate.setOnClickListener(v -> net.kdt.pojavlaunch.tenkaichi.TenkaichiAutoUpdater.checkForUpdatesManual(requireActivity()));
 
         statusChip.setOnClickListener(v -> refreshServerStatus());
         mPlayButton.setOnClickListener(v -> {

@@ -26,8 +26,28 @@ public final class TenkaichiAutoUpdater {
     private TenkaichiAutoUpdater() {}
 
     public static void checkForUpdates(Activity activity) {
-        if (activity == null || sCheckedThisSession) return;
-        sCheckedThisSession = true;
+        check(activity, false);
+    }
+
+    /** Botão "Atualizar": ignora o cache da sessão e informa o resultado. */
+    public static void checkForUpdatesManual(Activity activity) {
+        check(activity, true);
+    }
+
+    private static void toast(Activity a, String msg) {
+        Tools.runOnUiThread(() -> {
+            if (!a.isFinishing() && !a.isDestroyed()) android.widget.Toast.makeText(a, msg, android.widget.Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private static void check(Activity activity, boolean manual) {
+        if (activity == null) return;
+        if (!manual) {
+            if (sCheckedThisSession) return;
+            sCheckedThisSession = true;
+        } else {
+            toast(activity, "Verificando atualizações...");
+        }
 
         new Thread(() -> {
             try {
@@ -42,6 +62,7 @@ public final class TenkaichiAutoUpdater {
                 int code = conn.getResponseCode();
                 if (code != 200) {
                     conn.disconnect();
+                    if (manual) toast(activity, "Não foi possível verificar (HTTP " + code + ").");
                     return;
                 }
 
@@ -57,7 +78,10 @@ public final class TenkaichiAutoUpdater {
                 JSONObject rel = new JSONObject(raw);
                 String tag = rel.optString("tag_name", "").trim();
                 String cleanRemote = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
-                if (!isNewerVersion(cleanRemote, TenkaichiConfig.APP_VERSION)) return;
+                if (!isNewerVersion(cleanRemote, TenkaichiConfig.APP_VERSION)) {
+                    if (manual) toast(activity, "Você já está na última versão (" + TenkaichiConfig.APP_VERSION + ").");
+                    return;
+                }
 
                 String apkUrl = rel.optString("html_url", "");
                 JSONArray assets = rel.optJSONArray("assets");
@@ -85,6 +109,7 @@ public final class TenkaichiAutoUpdater {
                 });
             } catch (Throwable t) {
                 Log.w(TAG, "Update check skipped: " + t.getMessage());
+                if (manual) toast(activity, "Falha ao verificar atualização. Verifique a internet.");
             }
         }, "TenkaichiUpdater").start();
     }
