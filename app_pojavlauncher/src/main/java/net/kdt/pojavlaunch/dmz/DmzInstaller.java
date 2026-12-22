@@ -108,7 +108,7 @@ public final class DmzInstaller {
         if (libList == null || libList.length == 0) return false;
 
         if (!modsDir.isDirectory()) return false;
-        File[] badMods = modsDir.listFiles((dir, name) -> name.startsWith("reforgedplaymod-") && name.endsWith(".jar"));
+        File[] badMods = modsDir.listFiles((dir, name) -> (name.startsWith("reforgedplaymod-") || name.startsWith("dmzsuper")) && name.endsWith(".jar"));
         if (badMods != null && badMods.length > 0) return false;
         File[] jars = modsDir.listFiles((dir, name) -> name.endsWith(".jar"));
         return jars != null && jars.length > 0;
@@ -157,6 +157,7 @@ public final class DmzInstaller {
                 deleteRecursive(new File(gameDir, "versions/1.20.1-forge-47.4.10"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1"));
                 deleteRecursive(new File(gameDir, "shaderpacks"));
+                deleteRecursive(new File(gameDir, "config/DMZ Super"));
                 new File(gameDir, "resourcepacks/DMZ HD Texturepack 2.1.zip").delete();
                 new File(gameDir, "config/oculus.properties").delete();
                 new File(gameDir, "config/embeddium-options.json").delete();
@@ -308,7 +309,7 @@ public final class DmzInstaller {
                 String name = o.optString("name", "");
                 String sha = o.optString("sha", "");
                 long size = o.optLong("size", -1L);
-                if (!name.endsWith(".jar") || sha.isEmpty()) continue;
+                if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) continue;
                 File target = new File(modsDir, name);
                 if (!target.isFile() || target.length() != size || !sha.equals(localShas.getProperty(name))) {
                     totalToDownload++;
@@ -327,7 +328,7 @@ public final class DmzInstaller {
                     String sha = o.optString("sha", "");
                     String dlUrl = o.optString("download_url", "");
                     long size = o.optLong("size", -1L);
-                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..")) {
+                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) {
                         continue;
                     }
                     File target = new File(modsDir, name);
