@@ -258,12 +258,16 @@ public final class DmzInstaller {
     }
 
     /** Baixa só os jars novos/alterados do manifest público do launcher PC (o repo de mods é privado). */
+    public interface SyncListener {
+        /** ok = false: sem internet ou algum jar não baixou. */
+        void onSynced(boolean ok);
+    }
+
     public static void syncRemoteModsAsync(final Context ctx) {
         syncRemoteModsAsync(ctx, null);
     }
 
-    /** onDone (opcional) roda na UI depois do sync, mesmo se o download falhar. */
-    public static void syncRemoteModsAsync(final Context ctx, final Runnable onDone) {
+    public static void syncRemoteModsAsync(final Context ctx, final SyncListener onDone) {
         if (sIsInstalling || sIsSyncingMods || ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
         if (Tools.DIR_GAME_NEW == null) {
@@ -271,22 +275,26 @@ public final class DmzInstaller {
         }
         final File modsDir = new File(Tools.DIR_GAME_NEW, "mods");
         if (!modsDir.isDirectory()) {
-            if (onDone != null) onDone.run();
+            if (onDone != null) onDone.onSynced(false);
             return;
         }
         sIsSyncingMods = true;
         new Thread(() -> {
+            boolean ok = false;
             try {
-                syncRemoteModsBlocking(modsDir);
+                for (int attempt = 1; !ok && attempt <= 3; attempt++) {
+                    ok = syncRemoteModsBlocking(modsDir);
+                }
             } finally {
                 sIsSyncingMods = false;
-                if (onDone != null) Tools.runOnUiThread(onDone);
+                final boolean result = ok;
+                if (onDone != null) Tools.runOnUiThread(() -> onDone.onSynced(result));
             }
         }, "DmzModSync").start();
     }
 
-    private static void syncRemoteModsBlocking(File modsDir) {
-        if (modsDir == null) return;
+    private static boolean syncRemoteModsBlocking(File modsDir) {
+        if (modsDir == null) return false;
         if (!modsDir.exists()) modsDir.mkdirs();
         File shaFile = new File(modsDir, REMOTE_MODS_SHA_FILE);
         Properties localShas = new Properties();
@@ -303,7 +311,7 @@ public final class DmzInstaller {
             conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
             if (conn.getResponseCode() != 200) {
                 conn.disconnect();
-                return;
+                return false;
             }
             String body;
             try (InputStream is = conn.getInputStream()) {
@@ -339,11 +347,12 @@ public final class DmzInstaller {
             }
             if (totalToDownload == 0) {
                 if (shaCacheChanged) saveShas(shaFile, localShas);
-                return;
+                return true;
             }
 
             int downloaded = 0;
             boolean updatedAny = false;
+            boolean failed = false;
             ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.dmz_installing);
             try {
                 for (int i = 0; i < arr.length(); i++) {
@@ -368,9 +377,11 @@ public final class DmzInstaller {
                             updatedAny = true;
                         } else {
                             tmp.delete();
+                            failed = true;
                         }
                     } else {
                         tmp.delete();
+                        failed = true;
                     }
                     downloaded++;
                     int pct = Math.min(99, (downloaded * 100) / Math.max(1, totalToDownload));
@@ -380,8 +391,10 @@ public final class DmzInstaller {
                 ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, -1, -1);
             }
             if (updatedAny || shaCacheChanged) saveShas(shaFile, localShas);
+            return !failed;
         } catch (Throwable t) {
-            Log.w(TAG, "Remote mod sync skipped: " + t.getMessage());
+            Log.w(TAG, "Remote mod sync failed: " + t.getMessage());
+            return false;
         }
     }
 

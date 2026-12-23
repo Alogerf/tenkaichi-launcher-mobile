@@ -174,15 +174,28 @@ public class LauncherActivity extends BaseActivity {
 
         if (!DmzInstaller.isPackHealthy(this)) {
             Toast.makeText(this, "Reorganizando arquivos do Tenkaichi...", Toast.LENGTH_SHORT).show();
-            DmzInstaller.repairAndRun(this, () -> startDownloadWithAutoRepair(mcVersion, normalizedVersionId, true));
+            DmzInstaller.repairAndRun(this, () -> updateModsAndStart(mcVersion, normalizedVersionId, true));
         } else {
-            // Baixa os jars novos antes de abrir o jogo.
-            DmzInstaller.syncRemoteModsAsync(this, () -> {
-                if (!isFinishing()) startDownloadWithAutoRepair(mcVersion, normalizedVersionId, true);
-            });
+            updateModsAndStart(mcVersion, normalizedVersionId, true);
         }
         return false;
     };
+
+    /** O jogo só abre com os jars do manifest: sem internet ou com download falho, não abre. */
+    private void updateModsAndStart(
+            JMinecraftVersionList.Version mcVersion,
+            String normalizedVersionId,
+            boolean allowRepairRetry
+    ) {
+        DmzInstaller.syncRemoteModsAsync(this, ok -> {
+            if (isFinishing()) return;
+            if (ok) {
+                startDownloadWithAutoRepair(mcVersion, normalizedVersionId, allowRepairRetry);
+            } else {
+                Toast.makeText(this, "Não foi possível atualizar os mods. Verifique a internet e toque em Jogar de novo.", Toast.LENGTH_LONG).show();
+            }
+        });
+    }
 
     private void startDownloadWithAutoRepair(
             JMinecraftVersionList.Version mcVersion,
@@ -206,7 +219,7 @@ public class LauncherActivity extends BaseActivity {
                             Tools.runOnUiThread(() -> {
                                 Toast.makeText(LauncherActivity.this, "Arquivo incorreto detectado — reorganizando tudo...", Toast.LENGTH_LONG).show();
                                 DmzInstaller.repairAndRun(LauncherActivity.this, () ->
-                                        startDownloadWithAutoRepair(mcVersion, normalizedVersionId, false)
+                                        updateModsAndStart(mcVersion, normalizedVersionId, false)
                                 );
                             });
                         } else {
