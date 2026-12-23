@@ -501,6 +501,31 @@
       "displayInMenu": false,
       "isHideable": false,
       "isDynamicBtn": false
+    },
+    {
+      "name": "AUTO",
+      "keycodes": [
+        89,
+        0,
+        0,
+        0
+      ],
+      "dynamicX": "${margin}",
+      "dynamicY": "${margin} + px(40)",
+      "width": 56.0,
+      "height": 32.0,
+      "opacity": 0.95,
+      "bgColor": -1290727148,
+      "strokeColor": 2013265919,
+      "strokeWidth": 1.5,
+      "cornerRadius": 8.0,
+      "isToggle": false,
+      "passThruEnabled": false,
+      "isSwipeable": false,
+      "displayInGame": true,
+      "displayInMenu": false,
+      "isHideable": false,
+      "isDynamicBtn": false
     }
   ],
   "mDrawerDataList": [

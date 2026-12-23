@@ -8,12 +8,12 @@ static def getDateSeconds() {
     if (System.getenv("GITHUB_ACTIONS") == "true") {
         return 9934841 + Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
     } else {
-        return 10000029
+        return 10000030
     }
 }
 
 def getVersionName = {
-    return "1.0.29"
+    return "1.0.30"
 }
 
 def getCFApiKey = {
