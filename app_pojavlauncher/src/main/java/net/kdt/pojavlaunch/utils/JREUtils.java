@@ -318,10 +318,6 @@ public class JREUtils {
             userArgs.add("-XX:G1NewSizePercent=20");
             userArgs.add("-XX:G1ReservePercent=20");
             userArgs.add("-XX:MaxGCPauseMillis=50");
-            userArgs.add("-XX:G1HeapRegionSize=32M");
-        }
-        if (!hasJvmFlag(userArgs, "-XX:SoftRefLRUPolicyMSPerMB")) {
-            userArgs.add("-XX:SoftRefLRUPolicyMSPerMB=0");
         }
         if (!hasJvmFlag(userArgs, "-Dfile.encoding")) {
             userArgs.add("-Dfile.encoding=UTF-8");

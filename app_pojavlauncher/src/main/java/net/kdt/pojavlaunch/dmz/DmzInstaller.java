@@ -219,6 +219,8 @@ public final class DmzInstaller {
                     out.mkdirs();
                     continue;
                 }
+                // Ajustes de vídeo e teclas do jogador sobrevivem às atualizações.
+                if ("options.txt".equals(e.getName()) && out.isFile()) continue;
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();
                 try (OutputStream os = new FileOutputStream(out)) {
