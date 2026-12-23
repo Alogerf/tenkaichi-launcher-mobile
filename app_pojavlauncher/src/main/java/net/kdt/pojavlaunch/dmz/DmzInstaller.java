@@ -259,19 +259,28 @@ public final class DmzInstaller {
 
     /** Baixa só os jars novos/alterados do manifest público do launcher PC (o repo de mods é privado). */
     public static void syncRemoteModsAsync(final Context ctx) {
+        syncRemoteModsAsync(ctx, null);
+    }
+
+    /** onDone (opcional) roda na UI depois do sync, mesmo se o download falhar. */
+    public static void syncRemoteModsAsync(final Context ctx, final Runnable onDone) {
         if (sIsInstalling || sIsSyncingMods || ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
         if (Tools.DIR_GAME_NEW == null) {
             Tools.initStorageConstants(appCtx);
         }
         final File modsDir = new File(Tools.DIR_GAME_NEW, "mods");
-        if (!modsDir.isDirectory()) return;
+        if (!modsDir.isDirectory()) {
+            if (onDone != null) onDone.run();
+            return;
+        }
         sIsSyncingMods = true;
         new Thread(() -> {
             try {
                 syncRemoteModsBlocking(modsDir);
             } finally {
                 sIsSyncingMods = false;
+                if (onDone != null) Tools.runOnUiThread(onDone);
             }
         }, "DmzModSync").start();
     }

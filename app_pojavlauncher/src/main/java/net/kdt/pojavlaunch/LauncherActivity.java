@@ -176,7 +176,10 @@ public class LauncherActivity extends BaseActivity {
             Toast.makeText(this, "Reorganizando arquivos do Tenkaichi...", Toast.LENGTH_SHORT).show();
             DmzInstaller.repairAndRun(this, () -> startDownloadWithAutoRepair(mcVersion, normalizedVersionId, true));
         } else {
-            startDownloadWithAutoRepair(mcVersion, normalizedVersionId, true);
+            // Baixa os jars novos antes de abrir o jogo.
+            DmzInstaller.syncRemoteModsAsync(this, () -> {
+                if (!isFinishing()) startDownloadWithAutoRepair(mcVersion, normalizedVersionId, true);
+            });
         }
         return false;
     };
