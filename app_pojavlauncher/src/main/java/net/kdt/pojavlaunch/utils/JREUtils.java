@@ -418,6 +418,9 @@ public class JREUtils {
 
         //Add all the arguments
         userArguments.addAll(additionalArguments);
+        // ID estável do aparelho para o ban; vem por último para os argumentos do usuário não sobrescreverem.
+        String androidId = android.provider.Settings.Secure.getString(ctx.getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+        if (androidId != null) userArguments.add("-Dtenkaichi.deviceId=" + androidId);
         return userArguments;
     }
 
