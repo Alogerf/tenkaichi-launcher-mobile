@@ -44,7 +44,7 @@ public final class DmzInstaller {
     private static final String PACK_ASSET = "dmz/pack.zip";
     private static final String VERSION_ASSET = "dmz/version.txt";
     private static final String MARKER = ".dmz_pack_version";
-    private static final String REMOTE_MODS_API = "https://api.github.com/repos/Alogerf/tenkaichi-mods-host-client/contents/client/mods";
+    private static final String REMOTE_MODS_MANIFEST = "https://github.com/Alogerf/tenkaichi-launcher/releases/latest/download/modpack-manifest.json";
     private static final String REMOTE_MODS_SHA_FILE = ".remote_mods_sha.properties";
     private static final long PACK_APPROX_BYTES = 306_000_000L;
     private static volatile boolean sIsInstalling = false;
@@ -257,7 +257,7 @@ public final class DmzInstaller {
         f.delete();
     }
 
-    /** Downloads only new/changed client/mods/*.jar from Alogerf/tenkaichi-mods-host-client. */
+    /** Baixa só os jars novos/alterados do manifest público do launcher PC (o repo de mods é privado). */
     public static void syncRemoteModsAsync(final Context ctx) {
         if (sIsInstalling || sIsSyncingMods || ctx == null) return;
         final Context appCtx = ctx.getApplicationContext();
@@ -287,11 +287,10 @@ public final class DmzInstaller {
             } catch (IOException ignored) {}
         }
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(REMOTE_MODS_API).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) new URL(REMOTE_MODS_MANIFEST).openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(15000);
-            conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
             if (conn.getResponseCode() != 200) {
                 conn.disconnect();
@@ -307,21 +306,21 @@ public final class DmzInstaller {
             } finally {
                 conn.disconnect();
             }
-            JSONArray arr = new JSONArray(body);
+            JSONArray arr = new JSONObject(body).getJSONArray("mods");
             int totalToDownload = 0;
             boolean shaCacheChanged = false;
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
-                String name = o.optString("name", "");
-                String sha = o.optString("sha", "");
+                String name = o.optString("fileName", "");
+                String sha = o.optString("sha256", "");
                 long size = o.optLong("size", -1L);
                 if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) continue;
                 File target = new File(modsDir, name);
                 if (target.isFile() && target.length() == size) {
                     if (sha.equals(localShas.getProperty(name))) continue;
                     // jar que veio dentro do APK: conferir o conteúdo antes de baixar de novo
-                    if (sha.equals(gitBlobSha(target))) {
+                    if (sha.equals(sha256(target))) {
                         localShas.setProperty(name, sha);
                         shaCacheChanged = true;
                         continue;
@@ -341,9 +340,9 @@ public final class DmzInstaller {
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.optJSONObject(i);
                     if (o == null) continue;
-                    String name = o.optString("name", "");
-                    String sha = o.optString("sha", "");
-                    String dlUrl = o.optString("download_url", "");
+                    String name = o.optString("fileName", "");
+                    String sha = o.optString("sha256", "");
+                    String dlUrl = o.optString("url", "");
                     long size = o.optLong("size", -1L);
                     if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) {
                         continue;
@@ -353,7 +352,7 @@ public final class DmzInstaller {
                         continue;
                     }
                     File tmp = new File(modsDir, name + ".tmp");
-                    if (downloadFile(dlUrl, tmp) && (size < 0 || tmp.length() == size)) {
+                    if (downloadFile(dlUrl, tmp) && sha.equals(sha256(tmp))) {
                         if (target.exists()) target.delete();
                         if (tmp.renameTo(target)) {
                             localShas.setProperty(name, sha);
@@ -383,15 +382,13 @@ public final class DmzInstaller {
         } catch (IOException ignored) {}
     }
 
-    /** SHA-1 no formato de blob do git, o mesmo "sha" da API de contents do GitHub. */
-    private static String gitBlobSha(File file) {
+    private static String sha256(File file) {
         try (InputStream is = new BufferedInputStream(new FileInputStream(file), 1 << 15)) {
-            MessageDigest md = MessageDigest.getInstance("SHA-1");
-            md.update(("blob " + file.length() + "\0").getBytes("UTF-8"));
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] buf = new byte[1 << 15];
             int n;
             while ((n = is.read(buf)) > 0) md.update(buf, 0, n);
-            StringBuilder hex = new StringBuilder(40);
+            StringBuilder hex = new StringBuilder(64);
             for (byte b : md.digest()) hex.append(String.format("%02x", b & 0xff));
             return hex.toString();
         } catch (IOException | NoSuchAlgorithmException e) {
