@@ -23,6 +23,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Properties;
 import java.util.zip.ZipEntry;
@@ -49,6 +51,10 @@ public final class DmzInstaller {
     private static volatile boolean sIsSyncingMods = false;
 
     private DmzInstaller() {}
+
+    public static boolean isSyncingMods() {
+        return sIsSyncingMods;
+    }
 
     public static boolean isInstalling() {
         return sIsInstalling;
@@ -303,6 +309,7 @@ public final class DmzInstaller {
             }
             JSONArray arr = new JSONArray(body);
             int totalToDownload = 0;
+            boolean shaCacheChanged = false;
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
@@ -311,11 +318,21 @@ public final class DmzInstaller {
                 long size = o.optLong("size", -1L);
                 if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) continue;
                 File target = new File(modsDir, name);
-                if (!target.isFile() || target.length() != size || !sha.equals(localShas.getProperty(name))) {
-                    totalToDownload++;
+                if (target.isFile() && target.length() == size) {
+                    if (sha.equals(localShas.getProperty(name))) continue;
+                    // jar que veio dentro do APK: conferir o conteúdo antes de baixar de novo
+                    if (sha.equals(gitBlobSha(target))) {
+                        localShas.setProperty(name, sha);
+                        shaCacheChanged = true;
+                        continue;
+                    }
                 }
+                totalToDownload++;
             }
-            if (totalToDownload == 0) return;
+            if (totalToDownload == 0) {
+                if (shaCacheChanged) saveShas(shaFile, localShas);
+                return;
+            }
 
             int downloaded = 0;
             boolean updatedAny = false;
@@ -336,7 +353,7 @@ public final class DmzInstaller {
                         continue;
                     }
                     File tmp = new File(modsDir, name + ".tmp");
-                    if (downloadFile(dlUrl, tmp)) {
+                    if (downloadFile(dlUrl, tmp) && (size < 0 || tmp.length() == size)) {
                         if (target.exists()) target.delete();
                         if (tmp.renameTo(target)) {
                             localShas.setProperty(name, sha);
@@ -354,13 +371,31 @@ public final class DmzInstaller {
             } finally {
                 ProgressKeeper.submitProgress(ProgressLayout.INSTALL_MODPACK, -1, -1);
             }
-            if (updatedAny) {
-                try (OutputStream os = new FileOutputStream(shaFile)) {
-                    localShas.store(os, "Tenkaichi remote mod SHAs");
-                } catch (IOException ignored) {}
-            }
+            if (updatedAny || shaCacheChanged) saveShas(shaFile, localShas);
         } catch (Throwable t) {
             Log.w(TAG, "Remote mod sync skipped: " + t.getMessage());
+        }
+    }
+
+    private static void saveShas(File shaFile, Properties shas) {
+        try (OutputStream os = new FileOutputStream(shaFile)) {
+            shas.store(os, "Tenkaichi remote mod SHAs");
+        } catch (IOException ignored) {}
+    }
+
+    /** SHA-1 no formato de blob do git, o mesmo "sha" da API de contents do GitHub. */
+    private static String gitBlobSha(File file) {
+        try (InputStream is = new BufferedInputStream(new FileInputStream(file), 1 << 15)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            md.update(("blob " + file.length() + "\0").getBytes("UTF-8"));
+            byte[] buf = new byte[1 << 15];
+            int n;
+            while ((n = is.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder hex = new StringBuilder(40);
+            for (byte b : md.digest()) hex.append(String.format("%02x", b & 0xff));
+            return hex.toString();
+        } catch (IOException | NoSuchAlgorithmException e) {
+            return "";
         }
     }
 
