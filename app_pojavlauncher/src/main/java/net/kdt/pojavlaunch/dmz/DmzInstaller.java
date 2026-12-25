@@ -193,7 +193,7 @@ public final class DmzInstaller {
         if (Tools.CTRLMAP_PATH == null) return;
         File ctrlDir = new File(Tools.CTRLMAP_PATH);
         if (!ctrlDir.exists()) ctrlDir.mkdirs();
-        File marker = new File(ctrlDir, ".tk_controls_v6");
+        File marker = new File(ctrlDir, ".tk_controls_v7");
         if (marker.exists()) return;
         try {
             Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);

@@ -103,7 +103,7 @@
       "isDynamicBtn": false
     },
     {
-      "name": "3ª",
+      "name": "F5",
       "keycodes": [
         294,
         0,
@@ -513,6 +513,56 @@
       "dynamicX": "${margin}",
       "dynamicY": "${margin} + px(40)",
       "width": 56.0,
+      "height": 32.0,
+      "opacity": 0.95,
+      "bgColor": -1290727148,
+      "strokeColor": 2013265919,
+      "strokeWidth": 1.5,
+      "cornerRadius": 8.0,
+      "isToggle": false,
+      "passThruEnabled": false,
+      "isSwipeable": false,
+      "displayInGame": true,
+      "displayInMenu": false,
+      "isHideable": false,
+      "isDynamicBtn": false
+    },
+    {
+      "name": "XYZ",
+      "keycodes": [
+        292,
+        0,
+        0,
+        0
+      ],
+      "dynamicX": "${margin} + px(62)",
+      "dynamicY": "${margin} + px(40)",
+      "width": 54.0,
+      "height": 32.0,
+      "opacity": 0.95,
+      "bgColor": -1290727148,
+      "strokeColor": 2013265919,
+      "strokeWidth": 1.5,
+      "cornerRadius": 8.0,
+      "isToggle": false,
+      "passThruEnabled": false,
+      "isSwipeable": false,
+      "displayInGame": true,
+      "displayInMenu": false,
+      "isHideable": false,
+      "isDynamicBtn": false
+    },
+    {
+      "name": "KI SENSE",
+      "keycodes": [
+        293,
+        0,
+        0,
+        0
+      ],
+      "dynamicX": "${margin} + px(122)",
+      "dynamicY": "${margin} + px(40)",
+      "width": 74.0,
       "height": 32.0,
       "opacity": 0.95,
       "bgColor": -1290727148,
