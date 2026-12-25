@@ -1,6 +1,14 @@
 package net.kdt.pojavlaunch.tenkaichi;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
 import android.util.Log;
 
 import androidx.appcompat.app.AlertDialog;
@@ -11,6 +19,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -83,13 +92,15 @@ public final class TenkaichiAutoUpdater {
                     return;
                 }
 
-                String apkUrl = rel.optString("html_url", "");
+                String apkUrl = "";
+                long apkSize = 0;
                 JSONArray assets = rel.optJSONArray("assets");
                 if (assets != null) {
                     for (int i = 0; i < assets.length(); i++) {
                         JSONObject a = assets.optJSONObject(i);
                         if (a != null && a.optString("name", "").endsWith(".apk")) {
-                            apkUrl = a.optString("browser_download_url", apkUrl);
+                            apkUrl = a.optString("browser_download_url", "");
+                            apkSize = a.optLong("size", 0);
                             break;
                         }
                     }
@@ -97,13 +108,14 @@ public final class TenkaichiAutoUpdater {
                 if (apkUrl.isEmpty()) return;
 
                 final String finalUrl = apkUrl;
+                final long finalSize = apkSize;
                 final String notes = rel.optString("body", "Nova versão disponível com correções e melhorias.").trim();
                 Tools.runOnUiThread(() -> {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     new AlertDialog.Builder(activity)
                             .setTitle("Atualização disponível (" + tag + ")")
                             .setMessage(notes.length() > 400 ? notes.substring(0, 400) + "..." : notes)
-                            .setPositiveButton("Atualizar Agora", (d, w) -> Tools.openURL(activity, finalUrl))
+                            .setPositiveButton("Atualizar Agora", (d, w) -> download(activity, finalUrl, finalSize, tag))
                             .setNegativeButton("Depois", null)
                             .show();
                 });
@@ -112,6 +124,40 @@ public final class TenkaichiAutoUpdater {
                 if (manual) toast(activity, "Falha ao verificar atualização. Verifique a internet.");
             }
         }, "TenkaichiUpdater").start();
+    }
+
+    /** Baixa pelo DownloadManager (retoma se a rede cair), confere o tamanho e abre o instalador. */
+    private static void download(Activity activity, String url, long size, String tag) {
+        Context app = activity.getApplicationContext();
+        DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
+        String name = "Tenkaichi-" + tag + ".apk";
+        File old = new File(app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), name);
+        if (old.exists() && !old.delete()) Log.w(TAG, "nao apagou " + old);
+        long id = dm.enqueue(new DownloadManager.Request(Uri.parse(url))
+                .setTitle("Tenkaichi " + tag)
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, name));
+        toast(activity, "Baixando " + tag + "... no fim, toque na notificação para instalar.");
+
+        BroadcastReceiver done = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return;
+                app.unregisterReceiver(this);
+                Uri uri = dm.getUriForDownloadedFile(id);
+                if (uri == null || (size > 0 && old.length() != size)) {
+                    toast(activity, "Download incompleto. Toque em Verificar atualização de novo.");
+                    return;
+                }
+                app.startActivity(new Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            }
+        };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(done, filter, Context.RECEIVER_EXPORTED);
+        else app.registerReceiver(done, filter);
     }
 
     static boolean isNewerVersion(String remote, String current) {
