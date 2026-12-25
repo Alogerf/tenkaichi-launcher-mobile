@@ -171,7 +171,8 @@ public final class DmzInstaller {
                 new File(gameDir, "config/forgematica.json").delete();
                 new File(gameDir, "config/dynamic_fps.json").delete();
                 unpack(appCtx, gameDir);
-                Tools.copyAssetFile(appCtx, "default.json", Tools.CTRLMAP_PATH, true);
+                // Layout de botões do jogador sobrevive; só o marcador em installControlsIfNeeded troca o padrão.
+                Tools.copyAssetFile(appCtx, "default.json", Tools.CTRLMAP_PATH, false);
                 lockProfile(appCtx);
                 Tools.write(marker.getAbsolutePath(), packVersion);
                 syncRemoteModsBlocking(new File(gameDir, "mods"));
@@ -193,7 +194,7 @@ public final class DmzInstaller {
         if (Tools.CTRLMAP_PATH == null) return;
         File ctrlDir = new File(Tools.CTRLMAP_PATH);
         if (!ctrlDir.exists()) ctrlDir.mkdirs();
-        File marker = new File(ctrlDir, ".tk_controls_v7");
+        File marker = new File(ctrlDir, ".tk_controls_v8");
         if (marker.exists()) return;
         try {
             Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
@@ -220,7 +221,13 @@ public final class DmzInstaller {
                     continue;
                 }
                 // Ajustes de vídeo e teclas do jogador sobrevivem às atualizações.
-                if ("options.txt".equals(e.getName()) && out.isFile()) continue;
+                if ("options.txt".equals(e.getName()) && out.isFile()) {
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    int r;
+                    while ((r = zis.read(buf)) > 0) bos.write(buf, 0, r);
+                    Tools.write(out.getAbsolutePath(), restoreModKeys(Tools.read(out.getAbsolutePath()), bos.toString("UTF-8")));
+                    continue;
+                }
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();
                 try (OutputStream os = new FileOutputStream(out)) {
@@ -237,6 +244,30 @@ public final class DmzInstaller {
                 }
             }
         }
+    }
+
+    /**
+     * Se o jogo abriu sem os mods, o Minecraft regrava o options.txt sem as teclas deles e o menu de
+     * estilos volta para o V, em cima das estatísticas. Repõe só as teclas que faltam e esse conflito.
+     */
+    static String restoreModKeys(String player, String pack) {
+        StringBuilder out = new StringBuilder();
+        java.util.Set<String> has = new java.util.HashSet<>();
+        String radial = "key_key.impact_combat.radial_menu";
+        String packRadial = null;
+        for (String l : pack.split("\\r?\\n")) if (l.startsWith(radial + ":")) packRadial = l;
+        for (String l : player.split("\\r?\\n")) {
+            if (l.isEmpty()) continue;
+            if (packRadial != null && l.equals(radial + ":key.keyboard.v")) l = packRadial;
+            int c = l.indexOf(':');
+            has.add(c < 0 ? l : l.substring(0, c));
+            out.append(l).append('\n');
+        }
+        for (String l : pack.split("\\r?\\n")) {
+            int c = l.indexOf(':');
+            if (c > 0 && l.startsWith("key_") && !has.contains(l.substring(0, c))) out.append(l).append('\n');
+        }
+        return out.toString();
     }
 
     private static String readAsset(Context ctx, String name) throws IOException {
