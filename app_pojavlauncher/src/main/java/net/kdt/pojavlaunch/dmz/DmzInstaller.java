@@ -46,7 +46,7 @@ public final class DmzInstaller {
     private static final String MARKER = ".dmz_pack_version";
     private static final String REMOTE_MODS_MANIFEST = "https://github.com/Alogerf/tenkaichi-launcher/releases/latest/download/modpack-manifest.json";
     private static final String REMOTE_MODS_SHA_FILE = ".remote_mods_sha.properties";
-    private static final long PACK_APPROX_BYTES = 306_000_000L;
+    private static final long PACK_APPROX_BYTES = 140_000_000L;
     private static volatile boolean sIsInstalling = false;
     private static volatile boolean sIsSyncingMods = false;
 
@@ -159,7 +159,7 @@ public final class DmzInstaller {
         new Thread(() -> {
             boolean ok = false;
             try {
-                deleteRecursive(new File(gameDir, "mods"));
+                deleteBundledMods(new File(gameDir, "mods"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1-forge-47.4.10"));
                 deleteRecursive(new File(gameDir, "versions/1.20.1"));
                 deleteRecursive(new File(gameDir, "shaderpacks"));
@@ -247,6 +247,18 @@ public final class DmzInstaller {
             while ((n = is.read(b)) > 0) bos.write(b, 0, n);
             return bos.toString("UTF-8");
         }
+    }
+
+    /** Jars grandes que não vêm no APK: ficam no lugar e o sync confere/atualiza pelo sha256. */
+    private static boolean isRemoteOnlyMod(String name) {
+        return name.startsWith("tenkaichigeral-") || name.startsWith("dragonminez-")
+                || name.startsWith("tenkaichi_wardrobe-") || name.equals(REMOTE_MODS_SHA_FILE);
+    }
+
+    private static void deleteBundledMods(File modsDir) {
+        File[] children = modsDir.listFiles((dir, name) -> !isRemoteOnlyMod(name));
+        if (children == null) return;
+        for (File c : children) deleteRecursive(c);
     }
 
     private static void deleteRecursive(File f) {
@@ -420,30 +432,42 @@ public final class DmzInstaller {
         }
     }
 
+    /** Baixa retomando de onde parou se a rede cair no meio. */
     private static boolean downloadFile(String urlStr, File dest) {
-        HttpURLConnection conn = null;
-        try {
-            conn = (HttpURLConnection) new URL(urlStr).openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(30000);
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
-            if (conn.getResponseCode() != 200) return false;
-            try (InputStream is = new BufferedInputStream(conn.getInputStream(), 1 << 15);
-                 OutputStream os = new FileOutputStream(dest)) {
-                byte[] buf = new byte[1 << 15];
-                int n;
-                while ((n = is.read(buf)) > 0) {
-                    os.write(buf, 0, n);
+        //noinspection ResultOfMethodCallIgnored
+        dest.delete();
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            HttpURLConnection conn = null;
+            try {
+                long have = dest.length();
+                conn = (HttpURLConnection) new URL(urlStr).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(30000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
+                conn.setRequestProperty("Accept-Encoding", "identity");
+                if (have > 0) conn.setRequestProperty("Range", "bytes=" + have + "-");
+                int code = conn.getResponseCode();
+                if (code == 416) return true; // já estava completo; o sha256 confere depois
+                if (code != 200 && code != 206) return false;
+                long left = conn.getContentLengthLong();
+                try (InputStream is = new BufferedInputStream(conn.getInputStream(), 1 << 15);
+                     OutputStream os = new FileOutputStream(dest, code == 206)) {
+                    byte[] buf = new byte[1 << 15];
+                    int n;
+                    while ((n = is.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                        left -= n;
+                    }
                 }
+                if (left <= 0 && dest.length() > 0) return true;
+            } catch (IOException e) {
+                Log.w(TAG, "Failed downloading " + urlStr + " (" + attempt + "): " + e.getMessage());
+            } finally {
+                if (conn != null) conn.disconnect();
             }
-            return dest.isFile() && dest.length() > 0;
-        } catch (IOException e) {
-            Log.w(TAG, "Failed downloading " + urlStr + ": " + e.getMessage());
-            return false;
-        } finally {
-            if (conn != null) conn.disconnect();
         }
+        return false;
     }
 }
