@@ -36,7 +36,7 @@ public class LauncherPreferenceJavaFragment extends LauncherPreferenceFragment {
         int deviceRam = getTotalDeviceMemory(memorySeekbar.getContext());
 
         if(is32BitsDevice() || deviceRam < 2048) maxRAM = Math.min(1024, deviceRam);
-        else maxRAM = deviceRam - (deviceRam < 3064 ? 800 : 1024); //To have a minimum for the device to breathe
+        else maxRAM = deviceRam; // o jogador escolhe; o aviso de pouca memória aparece ao abrir o jogo
 
         memorySeekbar.setMaxKeepIncrement(maxRAM);
         memorySeekbar.setValue(ramAllocation);

@@ -272,8 +272,9 @@ public final class Tools {
             localeString = R.string.memory_warning_msg;
         }
 
-        if (freeDeviceMemory > 256 && LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory - 192) {
-            int safeCap = Math.max(Architecture.is32BitsDevice() ? 512 : 1024, freeDeviceMemory - 256);
+        // só 32 bits: acima do espaço de endereços o Java nem abre. Em 64 bits vale o que o jogador escolheu.
+        if (Architecture.is32BitsDevice() && freeDeviceMemory > 256 && LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory - 192) {
+            int safeCap = Math.max(512, freeDeviceMemory - 256);
             if (safeCap < LauncherPreferences.PREF_RAM_ALLOCATION) {
                 Log.w("MemStat", "Clamping RAM " + LauncherPreferences.PREF_RAM_ALLOCATION + "M -> " + safeCap + "M (free=" + freeDeviceMemory + "M)");
                 LauncherPreferences.PREF_RAM_ALLOCATION = safeCap;
