@@ -377,7 +377,7 @@ public final class DmzInstaller {
                 String name = o.optString("fileName", "");
                 String sha = o.optString("sha256", "");
                 long size = o.optLong("size", -1L);
-                if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) continue;
+                if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) continue;
                 File target = new File(modsDir, name);
                 if (target.isFile() && target.length() == size) {
                     if (sha.equals(localShas.getProperty(name))) continue;
@@ -407,7 +407,7 @@ public final class DmzInstaller {
                     String sha = o.optString("sha256", "");
                     String dlUrl = o.optString("url", "");
                     long size = o.optLong("size", -1L);
-                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper")) {
+                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) {
                         continue;
                     }
                     File target = new File(modsDir, name);

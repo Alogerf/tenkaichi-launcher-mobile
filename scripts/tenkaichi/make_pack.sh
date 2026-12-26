@@ -18,6 +18,8 @@ mkdir -p "$S/mods" "$S/versions" "$OUT"
 cp "$MODS_SRC"/*.jar "$S/mods/"
 # Remove ReplayMod (PC-only, bundles lwjgl-tinyexr x64 which crashes JPMS on Pojav)
 rm -f "$S"/mods/reforgedplaymod-*.jar
+# WorldEdit roda no servidor; no celular só pesa
+rm -f "$S"/mods/worldedit-mod-*.jar
 
 for dir in config defaultconfigs coremods resourcepacks; do
     if [ -d "$P/$dir" ]; then
@@ -44,6 +46,7 @@ DROP_PREFIXES = (
     "Kyoyu-",
     "dynamic-fps-",
     "jcpp-",
+    "Jade-",
 )
 
 with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
