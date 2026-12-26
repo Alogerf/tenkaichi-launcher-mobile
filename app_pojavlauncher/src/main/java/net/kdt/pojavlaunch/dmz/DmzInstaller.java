@@ -44,7 +44,7 @@ public final class DmzInstaller {
     private static final String PACK_ASSET = "dmz/pack.zip";
     private static final String VERSION_ASSET = "dmz/version.txt";
     private static final String MARKER = ".dmz_pack_version";
-    private static final String REMOTE_MODS_MANIFEST = "https://github.com/Alogerf/tenkaichi-launcher/releases/latest/download/modpack-manifest.json";
+    private static final String REMOTE_MODS_MANIFEST = "https://github.com/Alogerf/tenkaichi-mods-mobile/releases/latest/download/modpack-manifest.json";
     private static final String REMOTE_MODS_SHA_FILE = ".remote_mods_sha.properties";
     private static final long PACK_APPROX_BYTES = 140_000_000L;
     private static volatile boolean sIsInstalling = false;
@@ -302,7 +302,7 @@ public final class DmzInstaller {
         f.delete();
     }
 
-    /** Baixa só os jars novos/alterados do manifest público do launcher PC (o repo de mods é privado). */
+    /** Baixa só os jars novos/alterados do manifest do tenkaichi-mods-mobile, o pack próprio do celular. */
     public interface SyncListener {
         /** ok = false: sem internet ou algum jar não baixou. */
         void onSynced(boolean ok);
@@ -377,7 +377,7 @@ public final class DmzInstaller {
                 String name = o.optString("fileName", "");
                 String sha = o.optString("sha256", "");
                 long size = o.optLong("size", -1L);
-                if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) continue;
+                if (!name.endsWith(".jar") || sha.isEmpty() || name.startsWith("reforgedplaymod-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) continue;
                 File target = new File(modsDir, name);
                 if (target.isFile() && target.length() == size) {
                     if (sha.equals(localShas.getProperty(name))) continue;
@@ -407,7 +407,7 @@ public final class DmzInstaller {
                     String sha = o.optString("sha256", "");
                     String dlUrl = o.optString("url", "");
                     long size = o.optLong("size", -1L);
-                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("tenkaichi-modpack-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) {
+                    if (!name.endsWith(".jar") || sha.isEmpty() || dlUrl.isEmpty() || name.contains("/") || name.contains("..") || name.startsWith("reforgedplaymod-") || name.startsWith("dmzsuper") || name.startsWith("worldedit-mod-")) {
                         continue;
                     }
                     File target = new File(modsDir, name);

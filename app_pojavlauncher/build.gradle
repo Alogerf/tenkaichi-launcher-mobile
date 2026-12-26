@@ -13,7 +13,7 @@ static def getDateSeconds() {
 }
 
 def getVersionName = {
-    return "1.0.43"
+    return "1.0.44"
 }
 
 def getCFApiKey = {
