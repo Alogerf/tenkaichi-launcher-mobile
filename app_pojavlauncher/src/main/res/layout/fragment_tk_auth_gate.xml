@@ -374,6 +374,19 @@
                         android:textColor="@color/tk_text_primary"
                         android:textColorHint="@color/tk_text_muted"
                         android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tk_btn_reset_resend"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="8dp"
+                        android:text="Reenviar código"
+                        android:textColor="@color/tk_text_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView

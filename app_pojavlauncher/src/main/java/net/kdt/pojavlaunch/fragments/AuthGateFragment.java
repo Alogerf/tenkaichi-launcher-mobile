@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -25,6 +26,8 @@ public class AuthGateFragment extends Fragment {
     private String mPendingUsername = "";
     private String mPendingPassword = "";
     private boolean mResetCodeSent = false;
+    private TextView mBtnResetResend;
+    private CountDownTimer mResendTimer;
 
     private View mAuthTabs;
     private TextView mTabLogin;
@@ -83,6 +86,8 @@ public class AuthGateFragment extends Fragment {
         mInputResetCode = view.findViewById(R.id.tk_input_reset_code);
         mInputResetNewPassword = view.findViewById(R.id.tk_input_reset_new_password);
         mBtnResetAction = view.findViewById(R.id.tk_btn_reset_action);
+        mBtnResetResend = view.findViewById(R.id.tk_btn_reset_resend);
+        mBtnResetResend.setOnClickListener(v -> resendResetCode());
 
         mTabLogin.setOnClickListener(v -> setMode(false));
         mTabRegister.setOnClickListener(v -> setMode(true));
@@ -258,6 +263,46 @@ public class AuthGateFragment extends Fragment {
         }, "TkAuth2FA").start();
     }
 
+    private void startResendCountdown() {
+        if (mResendTimer != null) mResendTimer.cancel();
+        mBtnResetResend.setEnabled(false);
+        mResendTimer = new CountDownTimer(60_000, 1_000) {
+            @Override public void onTick(long left) {
+                mBtnResetResend.setText("Reenviar código em " + (left / 1000) + "s");
+            }
+            @Override public void onFinish() {
+                mBtnResetResend.setEnabled(true);
+                mBtnResetResend.setText("Reenviar código");
+            }
+        }.start();
+    }
+
+    private void resendResetCode() {
+        if (mBusy) return;
+        String email = mInputResetEmail.getText().toString().trim();
+        clearMessages();
+        mBusy = true;
+        mBtnResetResend.setEnabled(false);
+        new Thread(() -> {
+            try {
+                TenkaichiCloudAuth.SimpleResult res = TenkaichiCloudAuth.requestPasswordReset(email);
+                Tools.runOnUiThread(() -> {
+                    mBusy = false;
+                    if (!isAdded()) return;
+                    showInfo(res.message);
+                    startResendCountdown();
+                });
+            } catch (Exception e) {
+                Tools.runOnUiThread(() -> {
+                    mBusy = false;
+                    if (!isAdded()) return;
+                    mBtnResetResend.setEnabled(true);
+                    showError(e.getMessage() != null ? e.getMessage() : "Erro ao reenviar código.");
+                });
+            }
+        }, "TkResetResend").start();
+    }
+
     private void submitReset() {
         if (mBusy) return;
         String email = mInputResetEmail.getText().toString().trim();
@@ -279,6 +324,7 @@ public class AuthGateFragment extends Fragment {
                         mGroupResetConfirm.setVisibility(View.VISIBLE);
                         mBtnResetAction.setText("Redefinir senha");
                         showInfo(res.message);
+                        startResendCountdown();
                     });
                 } catch (Exception e) {
                     Tools.runOnUiThread(() -> {

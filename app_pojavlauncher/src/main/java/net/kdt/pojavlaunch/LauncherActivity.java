@@ -169,6 +169,8 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
+        warnIfSavedPasswordStale(account.username);
+
         String normalizedVersionId = AsyncMinecraftDownloader.normalizeVersionId(prof.lastVersionId);
         JMinecraftVersionList.Version mcVersion = AsyncMinecraftDownloader.getListedVersion(normalizedVersionId);
 
@@ -180,6 +182,24 @@ public class LauncherActivity extends BaseActivity {
         }
         return false;
     };
+
+    /** Senha trocada por fora (link do e-mail, outro aparelho): avisa o jogador. */
+    private void warnIfSavedPasswordStale(String username) {
+        android.content.Context ctx = getApplicationContext();
+        new Thread(() -> {
+            try {
+                net.kdt.pojavlaunch.tenkaichi.TenkaichiAccountStore.AccountMeta meta =
+                        TenkaichiAccountStore.getMetaFor(ctx, username);
+                if (meta == null || meta.serverPassword.isEmpty()) return;
+                net.kdt.pojavlaunch.tenkaichi.TenkaichiCloudAuth.getSecurityStatus(meta.username, meta.serverPassword);
+            } catch (net.kdt.pojavlaunch.tenkaichi.TenkaichiCloudAuth.CloudAuthException e) {
+                if (e.status == 401) Tools.runOnUiThread(() -> Toast.makeText(ctx,
+                        "A senha desta conta mudou. Saia da conta e entre de novo.", Toast.LENGTH_LONG).show());
+            } catch (Exception ignored) {
+                // sem internet: segue
+            }
+        }, "TkPassCheck").start();
+    }
 
     /** O jogo só abre com os jars do manifest: sem internet ou com download falho, não abre. */
     private void updateModsAndStart(
