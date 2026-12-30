@@ -18,6 +18,7 @@ import java.io.IOException;
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.customcontrols.gamepad.GamepadMapStore;
 import net.kdt.pojavlaunch.dmz.DmzInstaller;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
@@ -61,6 +62,7 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         } catch (IOException e) {
             Toast.makeText(activity, "Não deu para restaurar os botões.", Toast.LENGTH_LONG).show();
         }
+        GamepadMapStore.reset();
         LauncherPreferences.loadPreferences(activity);
         DmzInstaller.lockProfile(activity);
         Toast.makeText(activity, "Configurações resetadas.", Toast.LENGTH_LONG).show();

@@ -32,6 +32,7 @@ public final class TenkaichiAutoUpdater {
     private static final String TAG = "TenkaichiUpdater";
     private static final long RECHECK_MS = 10 * 60 * 1000L;
     private static long sLastCheck = 0L;
+    private static java.lang.ref.WeakReference<AlertDialog> sDialog = new java.lang.ref.WeakReference<>(null);
 
     private TenkaichiAutoUpdater() {}
 
@@ -109,23 +110,39 @@ public final class TenkaichiAutoUpdater {
                 }
                 if (apkUrl.isEmpty()) return;
 
+                if (isDownloading(activity)) {
+                    if (manual) toast(activity, "A atualização já está baixando. Veja a notificação.");
+                    return;
+                }
+
                 final String finalUrl = apkUrl;
                 final long finalSize = apkSize;
                 final String notes = rel.optString("body", "Nova versão disponível com correções e melhorias.").trim();
                 Tools.runOnUiThread(() -> {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                    new AlertDialog.Builder(activity)
+                    AlertDialog open = sDialog.get();
+                    if (open != null && open.isShowing()) return;
+                    sDialog = new java.lang.ref.WeakReference<>(new AlertDialog.Builder(activity)
                             .setTitle("Atualização disponível (" + tag + ")")
                             .setMessage(notes.length() > 400 ? notes.substring(0, 400) + "..." : notes)
                             .setPositiveButton("Atualizar Agora", (d, w) -> download(activity, finalUrl, finalSize, tag))
                             .setNegativeButton("Depois", null)
-                            .show();
+                            .show());
                 });
             } catch (Throwable t) {
                 Log.w(TAG, "Update check skipped: " + t.getMessage());
                 if (manual) toast(activity, "Falha ao verificar atualização. Verifique a internet.");
             }
         }, "TenkaichiUpdater").start();
+    }
+
+    /** O DownloadManager só lista os downloads deste app, e o único que ele faz é o APK. */
+    private static boolean isDownloading(Context ctx) {
+        DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
+        try (android.database.Cursor c = dm.query(new DownloadManager.Query().setFilterByStatus(
+                DownloadManager.STATUS_PENDING | DownloadManager.STATUS_RUNNING | DownloadManager.STATUS_PAUSED))) {
+            return c != null && c.getCount() > 0;
+        }
     }
 
     /** Baixa pelo DownloadManager (retoma se a rede cair), confere o tamanho e abre o instalador. */

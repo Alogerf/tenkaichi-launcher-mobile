@@ -41,6 +41,12 @@ public class GamepadMapStore {
         sMapStore = mapStore;
     }
 
+    /** Volta o mapa do controle ao padrão. */
+    public static void reset() {
+        if(STORE_FILE.exists() && !STORE_FILE.delete()) Log.w("GamepadMapStore", "Failed to delete the map store");
+        load();
+    }
+
     public static void save() throws IOException {
         if(sMapStore == null) throw new RuntimeException("Must load map store first!");
         FileUtils.ensureParentDirectory(STORE_FILE);
