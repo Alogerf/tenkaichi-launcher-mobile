@@ -30,7 +30,8 @@ import java.nio.charset.StandardCharsets;
  */
 public final class TenkaichiAutoUpdater {
     private static final String TAG = "TenkaichiUpdater";
-    private static boolean sCheckedThisSession = false;
+    private static final long RECHECK_MS = 10 * 60 * 1000L;
+    private static long sLastCheck = 0L;
 
     private TenkaichiAutoUpdater() {}
 
@@ -52,8 +53,9 @@ public final class TenkaichiAutoUpdater {
     private static void check(Activity activity, boolean manual) {
         if (activity == null) return;
         if (!manual) {
-            if (sCheckedThisSession) return;
-            sCheckedThisSession = true;
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (sLastCheck != 0L && now - sLastCheck < RECHECK_MS) return;
+            sLastCheck = now;
         } else {
             toast(activity, "Verificando atualizações...");
         }

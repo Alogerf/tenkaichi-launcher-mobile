@@ -66,6 +66,13 @@
         android:key="notification_permission_request"
         />
 
+    <Preference
+        android:key="tk_reset_settings"
+        android:persistent="false"
+        android:title="Resetar configurações"
+        android:summary="Volta tudo ao padrão. Só as contas e os mods ficam."
+        />
+
 
 
 

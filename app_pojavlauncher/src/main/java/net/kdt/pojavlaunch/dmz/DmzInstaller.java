@@ -329,6 +329,8 @@ public final class DmzInstaller {
             try {
                 for (int attempt = 1; !ok && attempt <= 3; attempt++) {
                     ok = syncRemoteModsBlocking(modsDir);
+                    // publicação em andamento: dá tempo de a lista nova entrar no ar
+                    if (!ok && attempt < 3) android.os.SystemClock.sleep(5000);
                 }
             } finally {
                 sIsSyncingMods = false;
@@ -351,8 +353,9 @@ public final class DmzInstaller {
         try {
             HttpURLConnection conn = (HttpURLConnection) new URL(REMOTE_MODS_MANIFEST).openConnection();
             conn.setRequestMethod("GET");
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(15000);
+            conn.setUseCaches(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(20000);
             conn.setRequestProperty("User-Agent", "TenkaichiMobileLauncher");
             if (conn.getResponseCode() != 200) {
                 conn.disconnect();
@@ -494,7 +497,10 @@ public final class DmzInstaller {
                 if (have > 0) conn.setRequestProperty("Range", "bytes=" + have + "-");
                 int code = conn.getResponseCode();
                 if (code == 416) return true; // já estava completo; o sha256 confere depois
-                if (code != 200 && code != 206) return false;
+                if (code != 200 && code != 206) {
+                    android.os.SystemClock.sleep(2000);
+                    continue;
+                }
                 long left = conn.getContentLengthLong();
                 try (InputStream is = new BufferedInputStream(conn.getInputStream(), 1 << 15);
                      OutputStream os = new FileOutputStream(dest, code == 206)) {

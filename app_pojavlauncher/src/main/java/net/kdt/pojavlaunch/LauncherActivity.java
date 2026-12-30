@@ -321,7 +321,6 @@ public class LauncherActivity extends BaseActivity {
         }
         refreshProfileChip();
         DmzInstaller.installIfNeeded(this);
-        TenkaichiAutoUpdater.checkForUpdates(this);
     }
 
     private void bindViews() {
@@ -507,6 +506,8 @@ public class LauncherActivity extends BaseActivity {
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
         refreshProfileChip();
+        // o app fica dias aberto em segundo plano: ao voltar, procura versão nova de novo
+        TenkaichiAutoUpdater.checkForUpdates(this);
     }
 
     @Override

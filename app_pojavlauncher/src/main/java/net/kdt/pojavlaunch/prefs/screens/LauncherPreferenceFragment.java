@@ -2,17 +2,23 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
+import java.io.IOException;
+
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.dmz.DmzInstaller;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 /**
@@ -31,6 +37,34 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
+        requirePreference("tk_reset_settings").setOnPreferenceClickListener(preference -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Resetar configurações?")
+                    .setMessage("Vídeo, controles, botões da tela, memória e todo o resto voltam ao padrão. Só as contas e os mods ficam.")
+                    .setPositiveButton("Resetar", (d, w) -> resetSettings())
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+            return true;
+        });
+    }
+
+    private void resetSettings() {
+        Activity activity = requireActivity();
+        // commit: a tela recriada logo abaixo já precisa ler o padrão
+        SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+        String java = prefs.getString("defaultRuntime", null); // Java instalado pelo app, não é escolha do jogador
+        SharedPreferences.Editor editor = prefs.edit().clear();
+        if (java != null) editor.putString("defaultRuntime", java);
+        editor.commit();
+        try {
+            Tools.copyAssetFile(activity, "default.json", Tools.CTRLMAP_PATH, true);
+        } catch (IOException e) {
+            Toast.makeText(activity, "Não deu para restaurar os botões.", Toast.LENGTH_LONG).show();
+        }
+        LauncherPreferences.loadPreferences(activity);
+        DmzInstaller.lockProfile(activity);
+        Toast.makeText(activity, "Configurações resetadas.", Toast.LENGTH_LONG).show();
+        activity.recreate();
     }
 
     private void setupNotificationRequestPreference() {
