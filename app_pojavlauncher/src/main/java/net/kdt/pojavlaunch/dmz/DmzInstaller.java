@@ -369,6 +369,19 @@ public final class DmzInstaller {
                 conn.disconnect();
             }
             JSONArray arr = new JSONObject(body).getJSONArray("mods");
+            // Só o pack oficial roda: qualquer outro jar colocado na pasta é apagado.
+            java.util.Set<String> oficiais = new java.util.HashSet<>();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o != null) oficiais.add(o.optString("fileName", ""));
+            }
+            File[] jars = modsDir.listFiles((dir, n) -> n.toLowerCase().endsWith(".jar"));
+            if (jars != null && oficiais.size() >= 3) {
+                for (File jar : jars) {
+                    if (!oficiais.contains(jar.getName()) && !jar.delete()) return false;
+                }
+            }
+
             int totalToDownload = 0;
             boolean shaCacheChanged = false;
             for (int i = 0; i < arr.length(); i++) {
